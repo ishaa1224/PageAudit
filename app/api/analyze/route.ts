@@ -70,7 +70,7 @@ async function performAnalysis(targetUrl: string | null) {
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      const timeoutId = setTimeout(() => controller.abort(), 4500);
 
       response = await fetch(cleanUrl, {
         method: 'GET',

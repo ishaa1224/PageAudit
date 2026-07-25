@@ -67,7 +67,7 @@ describe('API Route Error Handling Tests', () => {
   it('No crash guarantee: should return structured JSON for HTTP 404 targets', async () => {
     const req = new NextRequest('http://localhost:3000/api/analyze', {
       method: 'POST',
-      body: JSON.stringify({ url: 'https://httpbin.org/status/404' }),
+      body: JSON.stringify({ url: 'https://github.com/nonexistent-page-404-test-12345' }),
     });
 
     const res = await POST(req);
