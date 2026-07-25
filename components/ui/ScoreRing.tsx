@@ -1,55 +1,89 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 
 interface ScoreRingProps {
   score: number;
 }
 
 export function ScoreRing({ score }: ScoreRingProps) {
-  const radius = 54;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (score / 100) * circumference;
+  const [displayScore, setDisplayScore] = useState(0);
 
-  let colorClass = 'text-emerald-500';
-  let badgeText = 'Excellent';
+  useEffect(() => {
+    let start = 0;
+    const duration = 1200;
+    const increment = Math.max(1, Math.floor(score / (duration / 16)));
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= score) {
+        setDisplayScore(score);
+        clearInterval(timer);
+      } else {
+        setDisplayScore(start);
+      }
+    }, 16);
+
+    return () => clearInterval(timer);
+  }, [score]);
+
+  const radius = 64;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (displayScore / 100) * circumference;
+
+  let colorStroke = '#4D7A57'; // Sage green
+  let badgeBg = 'bg-[#4D7A57]/10 border-[#4D7A57]/30 text-[#4D7A57]';
+  let badgeText = 'Optimal Health';
 
   if (score < 50) {
-    colorClass = 'text-red-500';
-    badgeText = 'Needs Work';
+    colorStroke = '#A54E42'; // Terracotta red
+    badgeBg = 'bg-[#A54E42]/10 border-[#A54E42]/30 text-[#A54E42]';
+    badgeText = 'Needs Attention';
   } else if (score < 80) {
-    colorClass = 'text-amber-500';
-    badgeText = 'Good';
+    colorStroke = '#B88746'; // Warm amber gold
+    badgeBg = 'bg-[#B88746]/10 border-[#B88746]/30 text-[#B88746]';
+    badgeText = 'Good Standing';
   }
 
   return (
-    <div className="flex flex-col items-center justify-center p-4">
-      <div className="relative w-40 h-40 flex items-center justify-center">
-        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+    <div className="flex flex-col items-center justify-center p-2">
+      <div className="relative w-48 h-48 flex items-center justify-center">
+        {/* SVG Ring */}
+        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 160 160">
           <circle
-            cx="60"
-            cy="60"
+            cx="80"
+            cy="80"
             r={radius}
-            className="stroke-zinc-800"
-            strokeWidth="8"
+            stroke="#EFE7DB"
+            strokeWidth="6"
             fill="transparent"
           />
-          <circle
-            cx="60"
-            cy="60"
+          <motion.circle
+            cx="80"
+            cy="80"
             r={radius}
-            className={`stroke-current ${colorClass} transition-all duration-1000 ease-out`}
-            strokeWidth="8"
+            stroke={colorStroke}
+            strokeWidth="6"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
             strokeLinecap="round"
             fill="transparent"
+            transition={{ duration: 1, ease: 'easeOut' }}
           />
         </svg>
-        <div className="absolute flex flex-col items-center justify-center">
-          <span className="text-4xl font-extrabold text-white tracking-tight">{score}</span>
-          <span className="text-xs text-zinc-500 font-medium uppercase tracking-wider">SEO Score</span>
+
+        {/* Center score */}
+        <div className="absolute flex flex-col items-center justify-center text-center">
+          <span className="font-serif text-5xl font-normal tracking-tight text-[#1E1A17]">
+            {displayScore}
+          </span>
+          <span className="text-[10px] font-sans font-medium text-[#6E665F] uppercase tracking-widest mt-1">
+            Audit Score
+          </span>
         </div>
       </div>
-      <div className={`mt-4 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-white/5 border border-white/10 ${colorClass}`}>
+
+      <div className={`mt-5 px-4 py-1.5 rounded-full text-xs font-sans tracking-wider uppercase border ${badgeBg}`}>
         {badgeText}
       </div>
     </div>
